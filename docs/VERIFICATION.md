@@ -8,7 +8,7 @@ How "working" was measured, what the evidence is, and what was not tested.
 |---|---|---|
 | Live acceptance run (`scripts/acceptance.py`) | **22 of 22 checks pass (100 %)**, target was 96 % | Windows 11 with Python 3.12, and Ubuntu on GitHub Actions |
 | Unit tests (`python -m unittest discover -s tests`) | 17 of 17 pass | same two platforms |
-| Second scanner, live (Trivy 0.58.1 in GitHub Actions) | 20 findings ingested, 17 mapped to controls by keyword, 3 left `UNMAPPED` | GitHub Actions |
+| Second scanner, live (Trivy 0.58.1 in GitHub Actions) | 20 findings ingested, 19 mapped to controls by keyword, 1 left `UNMAPPED` | GitHub Actions |
 | Dashboard in a real browser | Tiles, table, status filter and search work, no console errors | Windows, Chromium |
 | Scheduled scripts run by hand | `scheduled-scan.ps1` and `scheduled-scan.sh` both complete, and both stop on a failed scan | Windows (PowerShell 5.1, Git Bash) |
 
