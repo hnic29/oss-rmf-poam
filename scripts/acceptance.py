@@ -54,6 +54,10 @@ def by_rule(rule):
     return next(p for p in poams() if p["finding_id"] == rule)
 
 
+def pid(rule):  # POAM numbers follow the scanner's result order, which differs between platforms
+    return by_rule(rule)["poam_id"]
+
+
 def expect(cond, detail=""):
     assert cond, detail
     return detail
@@ -126,13 +130,13 @@ check("After remediation the fixed findings auto-close, the rest stay open",
                      and by_rule("CKV_AWS_24")["status"] == "CLOSED" and by_rule("iam_root_mfa_enabled")["status"] == "OPEN",
                      "9 closed, Prowler POAMs untouched"))
 check("Risk acceptance is refused without a justification",
-      lambda: expect("needs --note" in cli("update", "POAM-0010", "--status", "RISK_ACCEPTED", ok=False)))
+      lambda: expect("needs --note" in cli("update", pid("CKV_AWS_16"), "--status", "RISK_ACCEPTED", ok=False)))
 check("Status, owner and due date can be updated",
-      lambda: (cli("update", "POAM-0010", "--status", "RISK_ACCEPTED", "--note", "Dev database, no production data. Accepted by ISSO."),
-               cli("update", "POAM-0014", "--status", "IN_PROGRESS", "--owner", "DBA Team", "--note", "Change ticket CHG-1042"),
+      lambda: (cli("update", pid("CKV_AWS_16"), "--status", "RISK_ACCEPTED", "--note", "Dev database, no production data. Accepted by ISSO."),
+               cli("update", pid("CKV_AWS_17"), "--status", "IN_PROGRESS", "--owner", "DBA Team", "--note", "Change ticket CHG-1042"),
                expect(by_rule("CKV_AWS_16")["status"] == "RISK_ACCEPTED" and by_rule("CKV_AWS_17")["responsible_party"] == "DBA Team"))[2])
 check("Every change is in the audit history",
-      lambda: expect("AUTO_CLOSED" in cli("history") and "CHG-1042" in cli("history", "14"), f"{len(cli('history').splitlines())} history rows"))
+      lambda: expect("AUTO_CLOSED" in cli("history") and "CHG-1042" in cli("history", pid("CKV_AWS_17")), f"{len(cli('history').splitlines())} history rows"))
 check("Records are kept (no 365-day expiry as in the original)",
       lambda: expect(len(poams(status="CLOSED")) == 9, "closed POAMs still stored"))
 
