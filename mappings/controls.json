@@ -28,6 +28,7 @@
   "keywords": [
     {"match": ["cve-", "ghsa-", "vulnerab"], "controls": ["SI-2", "RA-5"]},
     {"match": ["mfa", "multi-factor"], "controls": ["IA-2(1)"]},
+    {"match": ["authentication"], "controls": ["IA-2"]},
     {"match": ["password", "credential", "secret", "access key"], "controls": ["IA-5"]},
     {"match": ["privilege", "admin", "iam polic", "least", "root"], "controls": ["AC-6"]},
     {"match": ["public", "0.0.0.0", "ingress", "security group", "firewall"], "controls": ["SC-7"]},
@@ -35,7 +36,7 @@
     {"match": ["kms", "key rotation"], "controls": ["SC-12"]},
     {"match": ["encrypt"], "controls": ["SC-28"]},
     {"match": ["log", "audit", "trail"], "controls": ["AU-2", "AU-12"]},
-    {"match": ["backup", "versioning", "snapshot"], "controls": ["CP-9"]},
+    {"match": ["backup", "version", "snapshot"], "controls": ["CP-9"]},
     {"match": ["monitor", "alarm", "detect"], "controls": ["SI-4"]},
     {"match": ["patch", "update", "outdated", "end of life"], "controls": ["SI-2"]}
   ]
