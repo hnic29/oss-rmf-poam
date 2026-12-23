@@ -103,6 +103,7 @@ Full evidence and the list of what was not tested: [docs/VERIFICATION.md](docs/V
 | OSCAL POA&M export | ![oscal](docs/screenshots/06-oscal-export.png) |
 | Unit tests | ![tests](docs/screenshots/07-unit-tests.png) |
 | GitHub Actions run (Checkov and Trivy) | ![ci](docs/screenshots/08-github-actions-run.png) |
+| Trivy through the WSL fallback on a machine without Docker | ![wsl](docs/screenshots/09-trivy-via-wsl.png) |
 
 ## NIST RMF coverage
 
