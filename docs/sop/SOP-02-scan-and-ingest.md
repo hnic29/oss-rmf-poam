@@ -37,6 +37,32 @@ Prowler needs read-only credentials (the AWS managed policies `SecurityAudit` an
 
 ## C. Containers, hosts and IaC with Trivy
 
+For a folder of infrastructure code, the tool runs Trivy for you:
+
+```powershell
+.venv\Scripts\python -m poam scan C:\src\my-infra --scope my-infra-trivy --scanner trivy
+```
+
+It picks the first of these that is available and prints which one it used (`trivy ran via ...`):
+
+| Order | Runner | When |
+|---|---|---|
+| 1 | Native | `trivy` is on the PATH |
+| 2 | Docker | The `docker` command exists and its daemon answers |
+| 3 | WSL | Windows with WSL installed, and neither of the above |
+
+**The WSL runner.** On first use it creates a separate WSL distribution named `poam-scanner` in `%USERPROFILE%\.poam-scanner`: Alpine Linux 3.21.3 with Trivy 0.77.0, about 60 MB downloaded. Both downloads are checked against SHA-256 values pinned in `poam/trivy.py`, and nothing is installed if either differs. Your other WSL distributions are not touched. Later scans reuse it and take about a second. To remove it:
+
+```powershell
+wsl --unregister poam-scanner
+```
+
+If WSL itself is missing, the tool stops and tells you to run `wsl --install` (needs administrator rights and a restart, so it does not do that for you). Only folders on a local drive can be scanned through WSL.
+
+File paths in the results are relative to the scanned folder for all three runners, so switching runner does not create duplicate POAMs. Checkov and Trivy are different sources: give them different scope names or expect one POAM per scanner for the same weakness.
+
+For images or host file systems, run Trivy yourself and ingest the file:
+
 ```bash
 trivy config --format sarif --output trivy.sarif ./infra
 trivy image  --format sarif --output image.sarif nginx:1.27
@@ -80,4 +106,4 @@ Severity comes from the scanner when it supplies one (Prowler, Trivy). Open-sour
 
 ## Verification status of this SOP
 
-Section A was run on this repository's samples on Windows and in GitHub Actions. Section C runs in the GitHub Actions workflow. Section B was tested against a sample file built to Prowler's documented output layout, not against a live cloud account. Run it once against a non-production account before relying on it.
+Section A was run on this repository's samples on Windows and in GitHub Actions. Section C: the WSL runner was run on Windows 11 (distro created from scratch, then reused), and the Docker runner runs in the GitHub Actions workflow. The native runner and the manual `trivy image` / `trivy fs` commands were not run. Section B was tested against a sample file built to Prowler's documented output layout, not against a live cloud account. Run it once against a non-production account before relying on it.

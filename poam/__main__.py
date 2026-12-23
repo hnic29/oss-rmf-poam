@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import outputs, parsers, server, store
+from . import outputs, parsers, server, store, trivy
 
 
 def do_ingest(db, file, scope, auto_close, outbox):
@@ -43,9 +43,11 @@ def main(argv=None):
     p.add_argument("--no-auto-close", action="store_true", help="partial scan: do not close missing findings")
     p.add_argument("--outbox", default="outbox", help="folder for alert .eml files")
 
-    p = sub.add_parser("scan", help="run Checkov on a folder of IaC, then ingest the result")
+    p = sub.add_parser("scan", help="run Checkov or Trivy on a folder of IaC, then ingest the result")
     p.add_argument("target", help="folder with Terraform / CloudFormation / Kubernetes / Dockerfiles")
     p.add_argument("--scope", required=True)
+    p.add_argument("--scanner", choices=["checkov", "trivy"], default="checkov",
+                   help="trivy runs natively, in Docker, or (no Docker on Windows) in a WSL distro it sets up")
     p.add_argument("--outbox", default="outbox")
 
     p = sub.add_parser("list", help="show POAMs")
@@ -79,7 +81,12 @@ def main(argv=None):
         elif a.cmd == "scan":
             if not Path(a.target).is_dir():
                 raise OSError(f"{a.target} is not a folder")
-            do_ingest(db, run_checkov(a.target), a.scope, True, a.outbox)
+            if a.scanner == "trivy":
+                sarif, runner = trivy.run(a.target)
+                print(f"trivy ran via {runner}")
+            else:
+                sarif = run_checkov(a.target)
+            do_ingest(db, sarif, a.scope, True, a.outbox)
         elif a.cmd == "list":
             print(f"{'ID':<10}{'RISK':<10}{'STATUS':<15}{'DUE':<12}{'CONTROLS':<18}TITLE")
             for p in store.rows(db, a.status, a.risk):

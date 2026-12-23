@@ -7,8 +7,9 @@ How "working" was measured, what the evidence is, and what was not tested.
 | Measure | Result | Where it ran |
 |---|---|---|
 | Live acceptance run (`scripts/acceptance.py`) | **22 of 22 checks pass (100 %)**, target was 96 % | Windows 11 with Python 3.12, and Ubuntu on GitHub Actions |
-| Unit tests (`python -m unittest discover -s tests`) | 17 of 17 pass | same two platforms |
-| Second scanner, live (Trivy 0.58.1 in GitHub Actions) | 20 findings ingested, 19 mapped to controls by keyword, 1 left `UNMAPPED` | GitHub Actions |
+| Unit tests (`python -m unittest discover -s tests`) | 21 of 21 pass | same two platforms |
+| Trivy 0.77.0 through the Docker runner | 19 findings ingested, 18 mapped to controls by keyword, 1 left `UNMAPPED` | GitHub Actions |
+| Trivy 0.77.0 through the WSL runner (no Docker on the machine) | Distro `poam-scanner` created from scratch in about 7 seconds, same 19 findings, re-scan reused the distro with 0 duplicates | Windows 11, WSL 2.7.13 |
 | Dashboard in a real browser | Tiles, table, status filter and search work, no console errors | Windows, Chromium |
 | Scheduled scripts run by hand | `scheduled-scan.ps1` and `scheduled-scan.sh` both complete, and both stop on a failed scan | Windows (PowerShell 5.1, Git Bash) |
 
@@ -70,10 +71,12 @@ These were not exercised. Treat them as untested until you run them once.
 | SMTP with STARTTLS and login | Tested only against a local server without login. | Send one test alert through your relay (SOP-05). |
 | OSCAL import into a GRC product | Schema-valid, but no product was available to import it. | Test an import before relying on it. |
 | The control map as a compliance statement | Written for this proof of concept, not reviewed by an assessor. | Review `mappings/controls.json` with your ISSO. |
+| Trivy native runner | Trivy is not installed natively on either test machine. Selection order is unit-tested, the run itself is not. | Install Trivy and run one scan. |
+| WSL runner when WSL is absent, or on ARM Windows | Only the error message path for "no runner" is unit-tested. The distro is x86-64 only. | On ARM, install Trivy natively. |
 | macOS | Not run. Nothing platform-specific is used beyond what Linux and Windows exercise. | Run the acceptance script. |
 | Large volumes | Largest run was 24 POAMs. | Expected to be fine into the thousands (single SQLite file, indexed fingerprint), not measured. |
 
-Trivy 0.58.1 logged a parse error for one of its own downloaded checks (`specify_ami_owners.rego`) and skipped it. That is a Trivy version mismatch with its current check bundle, not a failure of this tool. Use a current Trivy release in production.
+Trivy is pinned to 0.77.0 (released 2026-12-01) in both the WSL and Docker runners. Older Trivy releases are no longer downloadable from GitHub, so update the version and checksum in `poam/trivy.py` together when you move to a newer one.
 
 ## CI evidence
 

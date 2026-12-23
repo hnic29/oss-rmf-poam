@@ -1,6 +1,6 @@
 # oss-rmf-poam
 
-Automated Plan of Action and Milestones (POA&M) for the NIST Risk Management Framework, built only from open-source tools. No cloud account, no paid service, no Docker.
+Automated Plan of Action and Milestones (POA&M) for the NIST Risk Management Framework, built only from open-source tools. No cloud account, no paid service, and Docker is optional.
 
 It is an open-source rebuild of [joserodriguezthe1/nist-rmf-automated-poam-system](https://github.com/joserodriguezthe1/nist-rmf-automated-poam-system), which does the same job with ten AWS services. The audit of that project is in [docs/AUDIT.md](docs/AUDIT.md).
 
@@ -70,6 +70,7 @@ Then scan your own infrastructure code:
 | Command | What it does |
 |---|---|
 | `python -m poam scan <folder> --scope <name>` | Run Checkov on a folder, then ingest the result |
+| `python -m poam scan <folder> --scope <name> --scanner trivy` | Same with Trivy. Uses a native install, else Docker, else a WSL distro it sets up itself |
 | `python -m poam ingest <file> --scope <name>` | Ingest a SARIF or Prowler JSON-OCSF file from any scanner |
 | `python -m poam list [--status S] [--risk R]` | Show POAMs |
 | `python -m poam update <id> [--status S] [--owner O] [--due D] [--note N]` | Record a human decision |
@@ -138,7 +139,7 @@ The shipped rule map covers the 23 Checkov AWS rules used in the samples. It was
 ## Layout
 
 ```
-poam/            engine: parsers.py, store.py, outputs.py, server.py, __main__.py  (standard library only)
+poam/            engine: parsers.py, store.py, outputs.py, server.py, trivy.py, __main__.py  (standard library only)
 mappings/        scanner rule -> NIST control map
 dashboard/       single-page dashboard
 samples/         insecure and remediated templates, real Checkov output, Prowler sample

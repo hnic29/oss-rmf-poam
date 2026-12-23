@@ -260,3 +260,35 @@ class ApiAndCli(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrivyRunner(unittest.TestCase):
+    def pick(self, have, docker_up=True, os_name="nt"):
+        from poam import trivy
+        with unittest.mock.patch.object(trivy.shutil, "which", lambda n: n if n in have else None), \
+             unittest.mock.patch.object(trivy.subprocess, "run", lambda *a, **k: unittest.mock.Mock(returncode=0 if docker_up else 1)), \
+             unittest.mock.patch.object(trivy.os, "name", os_name):
+            return trivy.pick_runner()
+
+    def test_runner_order_native_then_docker_then_wsl(self):
+        self.assertEqual(self.pick({"trivy", "docker", "wsl"}), "native")
+        self.assertEqual(self.pick({"docker", "wsl"}), "docker")
+        self.assertEqual(self.pick({"wsl"}), "wsl")
+
+    def test_docker_installed_but_not_running_falls_back_to_wsl(self):
+        self.assertEqual(self.pick({"docker", "wsl"}, docker_up=False), "wsl")
+
+    def test_no_runner_is_an_error_not_a_clean_scan(self):
+        with self.assertRaises(OSError):
+            self.pick(set())
+        with self.assertRaises(OSError):
+            self.pick({"wsl"}, os_name="posix")
+
+    @unittest.skipUnless(os.name == "nt", "Windows path translation")
+    def test_windows_path_to_wsl_path(self):
+        from poam import trivy
+        self.assertEqual(trivy.wsl_path(r"C:\src\My Infra"), "/mnt/c/src/My Infra")
+
+
+if __name__ == "__main__":
+    unittest.main()
