@@ -1,0 +1,43 @@
+name: POAM pipeline
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'   # every Monday 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  proof-of-concept:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+
+      - name: Acceptance run (real Checkov scans, 22 checks, includes unit tests)
+        run: python scripts/acceptance.py
+
+      - name: Second scanner - Trivy misconfiguration scan to SARIF
+        run: |
+          mkdir -p work/trivy
+          docker run --rm -v "$PWD:/src" ghcr.io/aquasecurity/trivy:0.58.1 \
+            config --format sarif --output /src/work/trivy/trivy.sarif /src/samples/iac
+          python -m poam --db work/trivy/poam.db ingest work/trivy/trivy.sarif --scope demo-app --outbox work/trivy/outbox
+          python -m poam --db work/trivy/poam.db list
+          python -m poam --db work/trivy/poam.db export --csv work/trivy/poam.csv --oscal work/trivy/poam.oscal.json
+          test "$(python -m poam --db work/trivy/poam.db list | grep -c POAM-)" -gt 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poam-evidence
+          path: |
+            work/demo/exports/
+            work/demo/outbox/
+            work/demo/acceptance.json
+            work/trivy/

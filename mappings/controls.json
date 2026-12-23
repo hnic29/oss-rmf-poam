@@ -1,0 +1,42 @@
+{
+  "_comment": "Scanner rule -> NIST SP 800-53 Rev 5 controls and severity. 'rules' are exact matches and win. 'keywords' are a first-match fallback on rule id + title and are a heuristic: POAMs mapped this way show mapping_basis=keyword so an assessor can confirm them. Prowler findings carry their own NIST mapping and skip this file for controls.",
+  "rules": {
+    "CKV_AWS_18":  {"controls": ["AU-2", "AU-12"], "severity": "MEDIUM"},
+    "CKV_AWS_21":  {"controls": ["CP-9", "SI-12"], "severity": "MEDIUM"},
+    "CKV_AWS_19":  {"controls": ["SC-28"], "severity": "HIGH"},
+    "CKV_AWS_53":  {"controls": ["AC-3", "SC-7"], "severity": "HIGH"},
+    "CKV_AWS_54":  {"controls": ["AC-3", "SC-7"], "severity": "HIGH"},
+    "CKV_AWS_55":  {"controls": ["AC-3", "SC-7"], "severity": "HIGH"},
+    "CKV_AWS_56":  {"controls": ["AC-3", "SC-7"], "severity": "HIGH"},
+    "CKV_AWS_23":  {"controls": ["CM-6"], "severity": "LOW"},
+    "CKV_AWS_24":  {"controls": ["SC-7", "AC-17"], "severity": "CRITICAL"},
+    "CKV_AWS_25":  {"controls": ["SC-7", "AC-17"], "severity": "CRITICAL"},
+    "CKV_AWS_16":  {"controls": ["SC-28"], "severity": "HIGH"},
+    "CKV_AWS_17":  {"controls": ["SC-7", "AC-3"], "severity": "CRITICAL"},
+    "CKV_AWS_118": {"controls": ["SI-4"], "severity": "LOW"},
+    "CKV_AWS_157": {"controls": ["CP-10"], "severity": "LOW"},
+    "CKV_AWS_161": {"controls": ["IA-2"], "severity": "MEDIUM"},
+    "CKV_AWS_107": {"controls": ["AC-6"], "severity": "HIGH"},
+    "CKV_AWS_108": {"controls": ["AC-6"], "severity": "HIGH"},
+    "CKV_AWS_109": {"controls": ["AC-6"], "severity": "HIGH"},
+    "CKV_AWS_110": {"controls": ["AC-6", "AC-6(5)"], "severity": "CRITICAL"},
+    "CKV_AWS_111": {"controls": ["AC-6"], "severity": "HIGH"},
+    "CKV_AWS_35":  {"controls": ["AU-9", "SC-28"], "severity": "MEDIUM"},
+    "CKV_AWS_36":  {"controls": ["AU-9"], "severity": "MEDIUM"},
+    "CKV_AWS_67":  {"controls": ["AU-2", "AU-12"], "severity": "MEDIUM"}
+  },
+  "keywords": [
+    {"match": ["cve-", "ghsa-", "vulnerab"], "controls": ["SI-2", "RA-5"]},
+    {"match": ["mfa", "multi-factor"], "controls": ["IA-2(1)"]},
+    {"match": ["password", "credential", "secret", "access key"], "controls": ["IA-5"]},
+    {"match": ["privilege", "admin", "iam polic", "least", "root"], "controls": ["AC-6"]},
+    {"match": ["public", "0.0.0.0", "ingress", "security group", "firewall"], "controls": ["SC-7"]},
+    {"match": ["tls", "ssl", "https", "in transit"], "controls": ["SC-8"]},
+    {"match": ["kms", "key rotation"], "controls": ["SC-12"]},
+    {"match": ["encrypt"], "controls": ["SC-28"]},
+    {"match": ["log", "audit", "trail"], "controls": ["AU-2", "AU-12"]},
+    {"match": ["backup", "versioning", "snapshot"], "controls": ["CP-9"]},
+    {"match": ["monitor", "alarm", "detect"], "controls": ["SI-4"]},
+    {"match": ["patch", "update", "outdated", "end of life"], "controls": ["SI-2"]}
+  ]
+}

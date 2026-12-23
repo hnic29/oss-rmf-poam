@@ -1,0 +1,5 @@
+# The POAM engine itself needs only the Python standard library (3.10+).
+# These are the scanner and the test-only helpers.
+checkov==3.4.15
+jsonschema>=4.20
+aiosmtpd>=1.4

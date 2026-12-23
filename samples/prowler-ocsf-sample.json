@@ -1,0 +1,57 @@
+[
+  {
+    "message": "MFA is not enabled for root account.",
+    "finding_info": {
+      "analytic": {"name": "Ensure MFA is enabled for the root account", "uid": "iam_root_mfa_enabled", "type": "Rule", "category": "iam"},
+      "desc": "Ensure MFA is enabled for the root account",
+      "title": "Ensure MFA is enabled for the root account",
+      "uid": "prowler-aws-iam_root_mfa_enabled-111122223333-us-east-1-root",
+      "name": "<root_account>"
+    },
+    "remediation": {"desc": "Using IAM console navigate to Dashboard and expand Activate MFA on your root account.", "references": []},
+    "severity_id": 5, "severity": "Critical",
+    "status_id": 1, "status": "New",
+    "status_code": "FAIL", "status_detail": "MFA is not enabled for root account.",
+    "risk_details": "The root account is the most privileged user in an AWS account.",
+    "resources": [{"name": "<root_account>", "uid": "arn:aws:iam::111122223333:root", "group": {"name": "iam"}, "type": "AwsIamUser", "cloud_partition": "aws", "region": "us-east-1"}],
+    "metadata": {"event_code": "iam_root_mfa_enabled", "product": {"uid": "prowler", "name": "Prowler", "vendor_name": "Prowler", "version": "5.0.0"}},
+    "type_uid": 200401, "type_name": "Detection Finding: Create",
+    "unmapped": {"compliance": {"NIST-800-53-Revision-5": ["ac_2_1", "ac_3_2", "ia_2_1", "ia_2_2"], "CIS-1.5": ["1.5"]}, "provider": "aws"}
+  },
+  {
+    "message": "S3 Bucket demo-logs has server access logging disabled.",
+    "finding_info": {
+      "desc": "Check if S3 buckets have server access logging enabled",
+      "title": "Check if S3 buckets have server access logging enabled",
+      "uid": "prowler-aws-s3_bucket_server_access_logging_enabled-111122223333-us-east-1-demo-logs",
+      "name": "demo-logs"
+    },
+    "remediation": {"desc": "Ensure that S3 buckets have Logging enabled.", "references": []},
+    "severity_id": 3, "severity": "Medium",
+    "status_id": 1, "status": "New",
+    "status_code": "FAIL", "status_detail": "S3 Bucket demo-logs has server access logging disabled.",
+    "resources": [{"name": "demo-logs", "uid": "arn:aws:s3:::demo-logs", "type": "AwsS3Bucket", "region": "us-east-1"}],
+    "metadata": {"event_code": "s3_bucket_server_access_logging_enabled", "product": {"name": "Prowler"}},
+    "unmapped": {"compliance": {"NIST-800-53-Revision-5": ["au_2_b", "au_12_a", "au_3_1"]}, "provider": "aws"}
+  },
+  {
+    "message": "CloudTrail trail main is multiregion and logging.",
+    "finding_info": {"desc": "Ensure CloudTrail is enabled in all regions", "title": "Ensure CloudTrail is enabled in all regions", "uid": "prowler-aws-cloudtrail_multi_region_enabled-111122223333-us-east-1-main", "name": "main"},
+    "severity_id": 4, "severity": "High",
+    "status_id": 1, "status": "New",
+    "status_code": "PASS", "status_detail": "CloudTrail trail main is multiregion and logging.",
+    "resources": [{"name": "main", "uid": "arn:aws:cloudtrail:us-east-1:111122223333:trail/main"}],
+    "metadata": {"event_code": "cloudtrail_multi_region_enabled", "product": {"name": "Prowler"}},
+    "unmapped": {"compliance": {"NIST-800-53-Revision-5": ["au_2_b"]}, "provider": "aws"}
+  },
+  {
+    "message": "EBS default encryption is not activated (muted by allowlist).",
+    "finding_info": {"desc": "Check if EBS Default Encryption is activated", "title": "Check if EBS Default Encryption is activated", "uid": "prowler-aws-ec2_ebs_default_encryption-111122223333-us-east-1-111122223333", "name": "111122223333"},
+    "severity_id": 3, "severity": "Medium",
+    "status_id": 3, "status": "Suppressed",
+    "status_code": "FAIL", "status_detail": "EBS Default Encryption is not activated.",
+    "resources": [{"name": "111122223333", "uid": "arn:aws:ec2:us-east-1:111122223333:volume"}],
+    "metadata": {"event_code": "ec2_ebs_default_encryption", "product": {"name": "Prowler"}},
+    "unmapped": {"compliance": {"NIST-800-53-Revision-5": ["sc_28_1"]}, "provider": "aws"}
+  }
+]

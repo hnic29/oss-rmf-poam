@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POAM Dashboard</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1b2430; --muted:#5b6675; --line:#dfe3e8; --accent:#1f4e8c;
+          --crit:#8e1b1b; --high:#c2410c; --med:#a16207; --low:#3f6212; --ok:#256c3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--accent); color:#fff; padding:18px 28px; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
+  header h1 { margin:0; font-size:20px; }
+  header a { color:#fff; margin-left:16px; }
+  main { padding:20px 28px; max-width:1500px; margin:auto; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:18px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .tile b { display:block; font-size:26px; }
+  .tile span { color:var(--muted); }
+  .filters { display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; align-items:end; }
+  label { color:var(--muted); font-size:12px; display:grid; gap:3px; }
+  select, input { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .wrap { background:var(--card); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#fafbfc; white-space:nowrap; }
+  td.nowrap { white-space:nowrap; }
+  td small { color:var(--muted); display:block; word-break:break-all; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; color:#fff; font-size:12px; font-weight:600; }
+  .CRITICAL { background:var(--crit); } .HIGH { background:var(--high); } .MEDIUM { background:var(--med); } .LOW { background:var(--low); }
+  .status { font-weight:600; } .status.CLOSED { color:var(--ok); } .status.OPEN { color:var(--accent); }
+  .overdue { color:var(--crit); font-weight:700; }
+  tr.final td { color:var(--muted); }
+  #msg { padding:24px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Plan of Action &amp; Milestones</h1>
+  <nav><a href="/api/export.csv">CSV export</a><a href="/api/export.oscal.json">OSCAL POA&amp;M</a><a href="/api/poams">API</a></nav>
+</header>
+<main>
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
+  <div class="filters">
+    <label>Status <select id="fStatus"><option value="">All</option></select></label>
+    <label>Risk <select id="fRisk"><option value="">All</option></select></label>
+    <label>Search <input id="fText" type="search" placeholder="control, title, resource"></label>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Risk</th><th>Status</th><th>NIST control</th><th>Weakness / resource</th><th>Identified</th><th>Due</th><th>Owner</th><th>Source</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="msg" role="status">Loading…</div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// Scanner text is untrusted: everything goes in through textContent, never innerHTML.
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let poams = [];
+
+function tile(n, label) { const t = el('div', null, 'tile'); t.append(el('b', n), el('span', label)); return t; }
+
+function render() {
+  const s = $('fStatus').value, r = $('fRisk').value, q = $('fText').value.toLowerCase();
+  const shown = poams.filter(p => (!s || p.status === s) && (!r || p.risk_rating === r) &&
+    (!q || [p.poam_id, p.control_id, p.title, p.resource, p.finding_id].join(' ').toLowerCase().includes(q)));
+  $('rows').replaceChildren(...shown.map(p => {
+    const tr = el('tr', null, ['CLOSED', 'RISK_ACCEPTED', 'FALSE_POSITIVE'].includes(p.status) ? 'final' : '');
+    const risk = el('td'); risk.append(el('span', p.risk_rating, 'badge ' + p.risk_rating));
+    const ctl = el('td', p.control_id); if (p.mapping_basis !== 'scanner' && p.mapping_basis !== 'rule') ctl.append(el('small', 'mapping: ' + p.mapping_basis));
+    const weak = el('td', p.title); weak.append(el('small', p.resource));
+    const due = el('td', p.overdue ? p.scheduled_completion + ' overdue' : p.scheduled_completion, 'nowrap' + (p.overdue ? ' overdue' : ''));
+    const src = el('td', p.source); src.append(el('small', p.scope + ' · ' + p.finding_id));
+    tr.append(el('td', p.poam_id, 'nowrap'), risk, el('td', p.status, 'nowrap status ' + p.status), ctl, weak,
+              el('td', p.date_identified, 'nowrap'), due, el('td', p.responsible_party), src);
+    return tr;
+  }));
+  $('msg').textContent = shown.length ? '' : (poams.length ? 'No POAMs match the filters.' : 'No POAMs yet. Run an ingest first.');
+  $('msg').hidden = shown.length > 0;
+}
+
+async function load() {
+  try {
+    const [list, sum] = await Promise.all(['/api/poams', '/api/summary'].map(u => fetch(u).then(r => r.json())));
+    poams = list;
+    const risk = sum.active_by_risk;
+    $('tiles').replaceChildren(tile(sum.active, 'Active'), tile(sum.overdue, 'Overdue'),
+      tile(risk.CRITICAL || 0, 'Critical'), tile(risk.HIGH || 0, 'High'), tile(risk.MEDIUM || 0, 'Medium'),
+      tile(risk.LOW || 0, 'Low'), tile(sum.by_status.CLOSED || 0, 'Closed'), tile(sum.total, 'Total'));
+    for (const [id, key] of [['fStatus', 'status'], ['fRisk', 'risk_rating']])
+      if ($(id).options.length === 1) [...new Set(list.map(p => p[key]))].sort().forEach(v => $(id).append(new Option(v, v)));
+    render();
+  } catch (e) { $('msg').hidden = false; $('msg').textContent = 'Could not load POAMs: ' + e.message; }
+}
+['fStatus', 'fRisk', 'fText'].forEach(id => $(id).addEventListener('input', render));
+load();
+</script>
+</body>
+</html>
